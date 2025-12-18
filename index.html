@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Us</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- 1. RESET & VARS (The Foundation) --- */
+        :root {
+            --bg-color: #050505;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --accent: #222222;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            /* Prioritas Inter, fallback ke font system */
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            padding-bottom: 80px; /* Space untuk floating player */
+        }
+
+        /* --- 2. TYPOGRAPHY (The Vibe) --- */
+        h1, h2, h3 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+        
+        h1 { font-size: 3.5rem; margin-bottom: 20px; }
+        h2 { font-size: 2.5rem; margin-bottom: 40px; text-align: center; }
+        p { font-size: 1.1rem; color: #cccccc; margin-bottom: 20px; font-weight: 300; }
+        small { color: var(--text-secondary); display: block; margin-top: 5px; font-size: 0.85rem; }
+
+        /* Mobile tweaks */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 2rem; }
+            .volume-control { display: none; }
+        }
+
+        /* --- 3. COMPONENTS --- */
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Fade In Animation (Diperbarui) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            /* Kurva Baru: Lebih smooth dan 'springy' (cubic-bezier(0.25, 0.46, 0.45, 0.94)) */
+            transition: all 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- SECTION: HERO --- */
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+            z-index: -1;
+            filter: grayscale(100%);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* --- SECTION: TIMELINE --- */
+        .timeline-section { padding: 120px 0; }
+        
+        .milestone {
+            border-left: 1px solid var(--accent);
+            padding-left: 40px;
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .milestone::before {
+            content: '';
+            position: absolute; left: -5px; top: 0;
+            width: 9px; height: 9px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .milestone-img {
+            width: 100%;
+            border-radius: 12px;
+            margin-top: 20px;
+            filter: brightness(0.9);
+            transition: filter 0.3s;
+        }
+        .milestone-img:hover { filter: brightness(1.1); }
+
+        /* --- SECTION: GALLERY --- */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .photo-frame {
+            aspect-ratio: 4/5;
+            background: var(--accent);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-frame img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .photo-frame:hover img { transform: scale(1.05); }
+
+        .future-card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: var(--glass);
+            border: 1px dashed var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* --- SECTION: LETTER & TABLE --- */
+        .letter-box {
+            background: var(--glass);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            margin-bottom: 60px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th { text-align: left; color: var(--text-secondary); font-size: 0.8rem; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+        td { padding: 20px 0; border-bottom: 1px solid var(--accent); font-size: 1rem; }
+        
+        .empty-slot { color: var(--text-secondary); font-style: italic; opacity: 0.5; }
+
+        footer {
+            padding: 80px 0 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* --- 4. FLOATING MUSIC PLAYER (NEW) --- */
+        #music-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 99;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
+        }
+
+        #play-pause-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            text-align: center;
+            transition: color 0.2s;
+        }
+
+        #play-pause-btn:hover { color: #aaa; }
+
+        .song-details {
+            flex-grow: 1;
+            margin-left: 15px;
+        }
+
+        .song-title-display {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .song-artist-display {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+        }
+
+        .volume-control input[type=range] {
+            width: 80px;
+            cursor: pointer;
+        }
+        
+        .icon { font-style: normal; } /* Untuk icon play/pause */
+
+    </style>
+</head>
+<body>
+    <audio id="bg-music" loop>
+        <source src="assets/a.mp3" type="audio/mp3">
+    </audio>
+
+    <header>
+        <video class="hero-bg" autoplay muted loop playsinline>
+            <source src="video-intro.mp4" type="video/mp4">
+        </video>
+
+        <div class="reveal">
+            <span class="badge">01-01-2025</span>
+            <h1>"Mau ke mana kita?<br>Pokoknya sama Kamu."</h1>
+            <p>1 Year. 365 Days. Infinite Memories.</p>
+        </div>
+        
+        <div style="position: absolute; bottom: 40px; opacity: 0.5; animation: bounce 2s infinite;">
+            ↓
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <section class="timeline-section">
+            <h2 class="reveal">The Defining Moments</h2>
+
+            <div class="milestone reveal">
+                <small>CHAPTER 01</small>
+                <h3>The First Hello</h3>
+                <p>Momen di mana semuanya dimulai. Masih kaku, masih sopan, dan sedikit tengil.</p>
+                <img src="assets/sschat.png" alt="Gambar" class="milestone-img">
+            </div>
+
+            <div class="milestone reveal">
+                <small>CHAPTER 02</small>
+                <h3>The Realization</h3>
+                <p>Pas Pertama dengerin suara Kamu, Aku sadar. Vibes yang gak bisa dijelasin. Momen saat aku sadar dia the one.</p>
+            </div>
+
+            <div class="milestone reveal">
+                <small>CHAPTER 03</small>
+                <h3>Beautiful Chaos</h3>
+                <p>Poto Pertama kita. Momen paling penting, favorit aku.</p>
+                <img src="assets/poto1.jpg" alt="Lokasi Maps" class="milestone-img">
+            </div>
+        </section>
+
+        <section style="padding: 60px 0;">
+            <h2 class="reveal">Visual Archive</h2>
+            
+            <p class="reveal" style="text-align:center; font-size:0.9rem; color:var(--text-secondary); margin-bottom:40px;">CURATED MEMORIES</p>
+
+            <div class="gallery-grid reveal">
+                <div class="photo-frame"><img src="assets/p1.jpg" alt="Aesthetic"></div>
+                <div class="photo-frame"><img src="assets/p3.jpg" alt="Aesthetic"></div>
+                
+                <div class="photo-frame"><img src="assets/p2.jpg" alt="Candid"></div>
+                <div class="photo-frame"><img src="assets/p6.jpg" alt="Candid"></div>
+            </div>
+        </section>
+
+        <section style="padding: 100px 0;">
+            <div class="letter-box reveal">
+                <h3>Why You?</h3>
+                <br>
+                <p>Aku nggak nyari yang sempurna. Aku nyari yang 'nyambung', dan itu susah setengah mati.</p>
+                <p>Kamu lihat sisi aku yang paling ancur, dan kamu tetep di sini. <em>That's why.</em></p>
+                <p>Lima tahun lagi, kalau kamu baca ini, semoga kita masih bersama-sama, ngeliat balik ke hari ini sebagai 'permulaan'.</p>
+            </div>
+
+            <div class="reveal">
+                <h3 style="margin-bottom: 20px;">Our Favorites List</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 30%">CATEGORY</th>
+                            <th>ME</th>
+                            <th>YOU</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Favorite Song</td>
+                            <td>About You</td>
+                            <td class="empty-slot">Nadin Hamizah Song</td>
+                        </tr>
+                        <tr>
+                            <td>Favorite food</td>
+                            <td>Mie Ayam</td>
+                            <td class="empty-slot">Mie Ayam</td>
+                        </tr>
+                        <tr>
+                            <td>Dream Date</td>
+                            <td>Peak date</td>
+                            <td class="empty-slot">Bioskop Date</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>© 2025 Us.</p>
+    </footer>
+
+    <div id="music-player">
+        <button id="play-pause-btn" class="icon" onclick="toggleMusic()">▶</button>
+        <div class="song-details">
+            <span class="song-title-display">A Thousand Years</span>
+            <span class="song-artist-display"></span>
+        </div>
+        <div class="volume-control">
+            <span class="icon">Vol</span>
+            <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.7">
+        </div>
+    </div>
+
+
+    <script>
+        const music = document.getElementById('bg-music');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const volumeSlider = document.getElementById('volume-slider');
+
+        // Initial volume setting
+        music.volume = volumeSlider.value;
+
+        function toggleMusic() {
+            if (music.paused) {
+                music.play().then(() => {
+                    playPauseBtn.innerHTML = '❚❚'; 
+                }).catch(error => {
+                    alert('Browser memblokir putar otomatis. Silakan klik lagi.');
+                    console.error('Playback failed:', error);
+                });
+            } else {
+                music.pause();
+                playPauseBtn.innerHTML = '▶'; 
+            }
+        }
+
+        // Handle Volume Change
+        volumeSlider.addEventListener('input', () => {
+            music.volume = volumeSlider.value;
+        });
+
+        // Scroll Reveal Animation Configuration (Diperbarui)
+        // Root Margin: Membuat elemen 'active' sedikit lebih awal dari yang terlihat
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }); // Trigger sedikit lebih awal
+
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    </script>
+
+</body>
+</html>
